@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Классификация одежды</title>
+
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 640px;
+            margin: 40px auto;
+            padding: 0 16px;
+            color: #222;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .label {
+            font-weight: 600;
+        }
+
+        .uploaded-image {
+            width: 100%;
+            max-width: 300px;
+            display: block;
+            margin: 15px auto;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            object-fit: contain;
+        }
+
+        .probability {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .bar {
+            height: 8px;
+            margin: 2px 0 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar span {
+            display: block;
+            height: 100%;
+            background: #4a7bf7;
+            border-radius: 4px;
+        }
+
+        .error {
+            color: #b00020;
+        }
+
+        input[type="file"] {
+            margin-bottom: 10px;
+        }
+
+        .docs {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .docs a {
+            color: #4a7bf7;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Классификация одежды</h1>
+
+
+    <form method="post" enctype="multipart/form-data" class="card">
+
+        <input
+            type="file"
+            name="file"
+            accept="image/*"
+            required
+        >
+
+        <button type="submit">
+            Определить класс
+        </button>
+
+    </form>
+
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+
+    {% if result %}
+
+        <div class="card">
+
+
+            {% if image_url %}
+                <img
+                    src="{{ image_url }}"
+                    alt="Загруженное изображение"
+                    class="uploaded-image"
+                >
+            {% endif %}
+
+
+            <p class="label">
+                Класс: {{ result['class'] }}
+            </p>
+
+
+            <p>
+                Уверенность модели:
+                {{ (result['confidence'] * 100) | round(2) }}%
+            </p>
+
+
+            <p class="label">
+                Распределение вероятностей
+            </p>
+
+            {% for name, probability in result['probabilities'].items() %}
+
+                <div class="probability">
+
+                    <span>{{ name }}</span>
+
+                    <span>
+                        {{ (probability * 100) | round(2) }}%
+                    </span>
+
+                </div>
+
+                <div class="bar">
+
+                    <span
+                        style="width: {{ (probability * 100) | round(1) }}%"
+                    ></span>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+</body>
+</html>
